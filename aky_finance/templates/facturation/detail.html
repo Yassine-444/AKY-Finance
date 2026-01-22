@@ -1,0 +1,180 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}{{ facture.numero }} - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-file-invoice me-2 text-primary"></i>{{ facture.numero }}
+        </h1>
+        <p class="text-muted">{{ facture.client.full_name }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        {% if facture.statut != 'payee' %}
+            <a href="{% url 'facturation:facture_edit' facture.pk %}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-edit me-1"></i>Éditer
+            </a>
+        {% endif %}
+        <a href="{% url 'facturation:factures' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Facture Details -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted small mb-2">Émise le:</h6>
+                        <p class="mb-0">{{ facture.date_emission|date:"d/m/Y" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted small mb-2">Échéance:</h6>
+                        <p class="mb-0">{{ facture.date_echeance|date:"d/m/Y"|default:"N/A" }}</p>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-3">Client</h6>
+                <p>
+                    <strong>{{ facture.client.full_name }}</strong><br>
+                    {{ facture.client.email }}<br>
+                    {{ facture.client.telephone }}<br>
+                    {{ facture.client.adresse }}<br>
+                    {{ facture.client.code_postal }} {{ facture.client.ville }}
+                </p>
+
+                <hr class="my-4">
+
+                <h6 class="fw-bold mb-3">Lignes</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-end">Quantité</th>
+                                <th class="text-end">P.U. HT</th>
+                                <th class="text-end">TVA %</th>
+                                <th class="text-end">Montant HT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in lignes %}
+                                <tr>
+                                    <td>{{ ligne.description }}</td>
+                                    <td class="text-end">{{ ligne.quantite }}</td>
+                                    <td class="text-end">€ {{ ligne.prix_unitaire_ht|floatformat:2 }}</td>
+                                    <td class="text-end">{{ ligne.taux_tva|floatformat:2 }}%</td>
+                                    <td class="text-end fw-bold">€ {{ ligne.montant_ht|floatformat:2 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if facture.notes %}
+                    <div class="alert alert-light border">
+                        <h6 class="mb-2">Notes:</h6>
+                        {{ facture.notes|linebreaks }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Paiements -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold">Paiements Enregistrés</h6>
+                {% if facture.montant_restant > 0 %}
+                    <a href="{% url 'facturation:paiement_create' facture.pk %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus me-1"></i>Ajouter Paiement
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if paiements %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Mode</th>
+                                    <th class="text-end">Montant</th>
+                                    <th>Référence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for paiement in paiements %}
+                                    <tr>
+                                        <td>{{ paiement.date_paiement|date:"d/m/Y" }}</td>
+                                        <td>{{ paiement.get_mode_paiement_display }}</td>
+                                        <td class="text-end fw-bold">€ {{ paiement.montant|floatformat:2 }}</td>
+                                        <td>{{ paiement.reference|default:"-" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-3">Aucun paiement enregistré</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Status Card -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">Statut:</span>
+                    <span class="badge bg-{% if facture.statut == 'payee' %}success{% elif facture.statut == 'envoyee' %}info{% elif facture.statut == 'impayee' %}warning{% else %}secondary{% endif %} py-2 px-3">
+                        {{ facture.get_statut_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Totals Card -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom py-3">
+                <h6 class="mb-0 fw-bold">Récapitulatif Financier</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Montant HT:</span>
+                    <strong>€ {{ facture.montant_ht|floatformat:2 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>TVA ({{ facture.taux_tva|floatformat:2 }}%):</span>
+                    <strong>€ {{ facture.montant_tva|floatformat:2 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between pb-3 border-bottom mb-3">
+                    <span class="fw-bold">Montant TTC:</span>
+                    <strong class="text-primary h5 mb-0">€ {{ facture.montant_ttc|floatformat:2 }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Montant Payé:</span>
+                    <strong class="text-success">€ {{ facture.montant_paye|floatformat:2 }}</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="fw-bold">Restant à Payer:</span>
+                    <strong class="{% if facture.montant_restant > 0 %}text-danger{% else %}text-success{% endif %}">€ {{ facture.montant_restant|floatformat:2 }}</strong>
+                </div>
+
+                {% if facture.montant_restant > 0 %}
+                    <div class="progress mt-3" style="height: 5px;">
+                        <div class="progress-bar bg-success" style="width: {{ facture.montant_paye|multiply:100|divide:facture.montant_ttc }}%"></div>
+                    </div>
+                    <small class="text-muted d-block mt-2">{{ facture.montant_paye|multiply:100|divide:facture.montant_ttc|floatformat:0 }}% payée</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base_authenticated.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-file-invoice me-2 text-primary"></i>{{ title }}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'facturation:factures' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold">Informations Facture</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.client.id_for_label }}" class="form-label">Client</label>
+                            {{ form.client }}
+                            {% if form.client.errors %}
+                                <div class="invalid-feedback d-block">{{ form.client.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.date_emission.id_for_label }}" class="form-label">Date d'émission</label>
+                            {{ form.date_emission }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.date_echeance.id_for_label }}" class="form-label">Date d'échéance</label>
+                            {{ form.date_echeance }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.type_facture.id_for_label }}" class="form-label">Type</label>
+                            {{ form.type_facture }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.taux_tva.id_for_label }}" class="form-label">Taux TVA (%)</label>
+                            {{ form.taux_tva }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6 class="fw-bold mb-3">Détail des lignes</h6>
+                    
+                    {{ formset.management_form }}
+                    
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Quantité</th>
+                                    <th>Prix Unitaire HT</th>
+                                    <th>TVA %</th>
+                                    <th>Montant HT</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ligne_form in formset %}
+                                    <tr>
+                                        <td>{{ ligne_form.description }}</td>
+                                        <td>{{ ligne_form.quantite }}</td>
+                                        <td>{{ ligne_form.prix_unitaire_ht }}</td>
+                                        <td>{{ ligne_form.taux_tva }}</td>
+                                        <td>{{ ligne_form.montant_ht }}</td>
+                                        <td>
+                                            {% if ligne_form.DELETE %}
+                                                {{ ligne_form.DELETE }}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">Notes</label>
+                            {{ form.notes }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.conditions_paiement.id_for_label }}" class="form-label">Conditions Paiement</label>
+                            {{ form.conditions_paiement }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Enregistrer
+                        </button>
+                        <a href="{% url 'facturation:factures' %}" class="btn btn-outline-secondary">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom py-3">
+                <h6 class="mb-0 fw-bold">Résumé</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Montant HT:</span>
+                    <strong id="montant_ht">€ 0.00</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>TVA:</span>
+                    <strong id="montant_tva">€ 0.00</strong>
+                </div>
+                <div class="d-flex justify-content-between pb-2 border-bottom">
+                    <span>Montant TTC:</span>
+                    <strong class="text-primary" id="montant_ttc">€ 0.00</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('input[type="number"], input[type="date"], select');
+        inputs.forEach(input => {
+            input.addEventListener('change', calculateTotals);
+        });
+        calculateTotals();
+    });
+
+    function calculateTotals() {
+        let totalHT = 0;
+        let taux_tva = parseFloat(document.querySelector('[name="taux_tva"]').value) || 20;
+        
+        // Calculer à partir des montants HT des lignes
+        document.querySelectorAll('[name*="montant_ht"]').forEach(input => {
+            totalHT += parseFloat(input.value) || 0;
+        });
+
+        const totalTVA = totalHT * (taux_tva / 100);
+        const totalTTC = totalHT + totalTVA;
+
+        document.getElementById('montant_ht').textContent = '€ ' + totalHT.toFixed(2);
+        document.getElementById('montant_tva').textContent = '€ ' + totalTVA.toFixed(2);
+        document.getElementById('montant_ttc').textContent = '€ ' + totalTTC.toFixed(2);
+    }
+</script>
+{% endblock %}

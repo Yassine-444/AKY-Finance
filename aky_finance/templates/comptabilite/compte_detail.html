@@ -1,0 +1,97 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Détail Compte - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-book me-2 text-primary"></i>{{ compte.numero }} - {{ compte.libelle }}
+        </h1>
+        <p class="text-muted">{{ compte.get_type_compte_display }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'comptabilite:comptes' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Solde Initial</p>
+                <h4 class="fw-bold">€ {{ compte.solde_initial|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Total Débits</p>
+                <h4 class="fw-bold text-primary">€ {{ solde_debit|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Total Crédits</p>
+                <h4 class="fw-bold text-success">€ {{ solde_credit|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Solde Courant</p>
+                <h4 class="fw-bold {% if solde_courant > 0 %}text-success{% elif solde_courant < 0 %}text-danger{% else %}text-dark{% endif %}">€ {{ solde_courant|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-bold">Écritures Récentes</h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Libellé</th>
+                    <th class="text-end">Montant</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ecriture in ecritures %}
+                    <tr>
+                        <td>{{ ecriture.date|date:"d/m/Y" }}</td>
+                        <td>{{ ecriture.libelle }}</td>
+                        <td class="text-end">
+                            <strong class="{% if ecriture.type_ecriture == 'debit' %}text-primary{% else %}text-success{% endif %}">
+                                € {{ ecriture.montant|floatformat:2 }}
+                            </strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if ecriture.type_ecriture == 'debit' %}primary{% else %}success{% endif %}">
+                                {{ ecriture.get_type_ecriture_display }}
+                            </span>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">Aucune écriture pour ce compte</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

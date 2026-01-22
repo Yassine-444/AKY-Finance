@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block page_content %}
+{% if user.is_authenticated %}
+    {% include "components/navbar.html" %}
+    <div class="d-flex">
+        {% include "components/sidebar.html" %}
+        <main class="main-content w-100">
+            {% include "components/messages.html" %}
+            <div class="container-fluid py-4">
+                {% block authenticated_content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+{% else %}
+    <script>
+        window.location.href = "{% url 'login' %}";
+    </script>
+{% endif %}
+{% endblock %}

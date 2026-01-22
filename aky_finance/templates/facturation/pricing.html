@@ -1,0 +1,204 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Tarification - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-12">
+            <h1 class="h2 fw-bold mb-2">TARIFICATION</h1>
+            <p class="text-white-50 mb-0">Choisissez le plan qui correspond à vos besoins</p>
+        </div>
+    </div>
+</div>
+
+<!-- Pricing Toggle -->
+<div class="text-center mb-5">
+    <div class="btn-group" role="group">
+        <input type="radio" class="btn-check" name="billing" id="monthly" checked>
+        <label class="btn btn-outline-secondary fw-bold" for="monthly">Mensuel</label>
+        
+        <input type="radio" class="btn-check" name="billing" id="annual">
+        <label class="btn btn-outline-secondary fw-bold" for="annual">Annuel</label>
+    </div>
+</div>
+
+<!-- Pricing Cards -->
+<div class="row">
+    <!-- Débutant Plan -->
+    <div class="col-lg-4 mb-4">
+        <div class="pricing-card h-100">
+            <div class="pricing-header">
+                <h5 class="fw-bold mb-3">DÉBUTANT</h5>
+                <div class="pricing-amount">
+                    <span class="currency">19€</span>
+                    <span class="period">/mois</span>
+                </div>
+                <p class="text-muted small">L'accès chaque mois</p>
+            </div>
+
+            <div class="pricing-body">
+                <button class="btn btn-primary w-100 fw-bold mb-4">
+                    <span class="badge bg-success me-2">Essayez gratuitement pendant 14 jours</span>
+                </button>
+
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check text-success me-2"></i>Lorem ipsum est un dolor</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Consectetur adipiscing elit</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Sed do eiusmod tempor</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Incididunt ut labore et dolore</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Léger Plan (Popular) -->
+    <div class="col-lg-4 mb-4">
+        <div class="pricing-card popular h-100">
+            <div class="pricing-badge">
+                <span class="badge bg-warning">RECOMMANDÉ</span>
+            </div>
+
+            <div class="pricing-header">
+                <h5 class="fw-bold mb-3">LÉGER</h5>
+                <div class="pricing-amount">
+                    <span class="currency">39€</span>
+                    <span class="period">/mois</span>
+                </div>
+                <p class="text-muted small">Vous accédez chaque mois</p>
+            </div>
+
+            <div class="pricing-body">
+                <button class="btn btn-primary w-100 fw-bold mb-4">
+                    Sélectionner le plan
+                </button>
+
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check text-success me-2"></i>Consectetur adipiscing elit</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Sed do eiusmod tempor</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Sed do eiusmod tempor</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Incididunt ut labore et dolore</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Incididunt ut labore et dolore</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pro Plan -->
+    <div class="col-lg-4 mb-4">
+        <div class="pricing-card h-100">
+            <div class="pricing-header">
+                <h5 class="fw-bold mb-3">PRO</h5>
+                <div class="pricing-amount">
+                    <span class="currency">59€</span>
+                    <span class="period">/mois</span>
+                </div>
+                <p class="text-muted small">L'accès chaque mois</p>
+            </div>
+
+            <div class="pricing-body">
+                <button class="btn btn-outline-primary w-100 fw-bold mb-4">
+                    Sélectionner le plan
+                </button>
+
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check text-success me-2"></i>Consectetur adipiscing elit</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Sed do eiusmod tempor</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Incididunt ut labore et dolore</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Consectetur adipiscing elit</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Sed do eiusmod tempor</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Incididunt ut labore et dolore</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pricing Footer -->
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="alert alert-light border py-4">
+            <p class="text-center text-muted mb-0">
+                <strong>Arrêtez à tout moment au niveau d'abonnement à tout moment</strong>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .pricing-card {
+        background: white;
+        border-radius: 0.75rem;
+        border: 2px solid #e5e7eb;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .pricing-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+    }
+
+    .pricing-card.popular {
+        border-color: #f59e0b;
+        transform: scale(1.03);
+    }
+
+    .pricing-badge {
+        position: relative;
+        text-align: center;
+        margin-top: -1rem;
+        margin-bottom: 1rem;
+    }
+
+    .pricing-header {
+        padding: 2rem;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .pricing-body {
+        padding: 2rem;
+        flex-grow: 1;
+    }
+
+    .pricing-amount {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+    }
+
+    .currency {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .period {
+        color: #6b7280;
+        font-size: 1rem;
+    }
+
+    .pricing-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .pricing-features li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f3f4f6;
+        color: #374151;
+        font-size: 0.95rem;
+    }
+
+    .pricing-features li:last-child {
+        border-bottom: none;
+    }
+
+    .pricing-card.popular .pricing-header {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    }
+</style>
+{% endblock %}

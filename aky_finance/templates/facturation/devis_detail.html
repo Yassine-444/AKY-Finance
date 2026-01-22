@@ -1,0 +1,103 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}{{ devis.numero }} - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-file-contract me-2 text-primary"></i>{{ devis.numero }}
+        </h1>
+        <p class="text-muted">{{ devis.date_emission|date:"d F Y" }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'facturation:devis_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0 fw-bold">Informations Client</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>{{ devis.client.full_name }}</strong></p>
+                <p class="mb-1 text-muted small">{{ devis.client.email }}</p>
+                <p class="mb-0 text-muted small">{{ devis.client.telephone }}</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0 fw-bold">Lignes du Devis</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Quantité</th>
+                            <th class="text-end">Prix Unitaire</th>
+                            <th class="text-end">Montant HT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in devis.lignefacture_set.all %}
+                            <tr>
+                                <td>{{ ligne.description }}</td>
+                                <td class="text-end">{{ ligne.quantite }}</td>
+                                <td class="text-end">€ {{ ligne.prix_unitaire|floatformat:2 }}</td>
+                                <td class="text-end fw-bold">€ {{ ligne.montant_ht|floatformat:2 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Montant HT</span>
+                        <strong>€ {{ devis.montant_ht|floatformat:2 }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">TVA ({% if devis.taux_tva %}{{ devis.taux_tva }}%{% else %}20%{% endif %})</span>
+                        <strong>€ {{ devis.montant_tva|floatformat:2 }}</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">Montant TTC</span>
+                        <strong class="h5 text-primary">€ {{ devis.montant_ttc|floatformat:2 }}</strong>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <span class="badge bg-{% if devis.statut == 'accepte' %}success{% elif devis.statut == 'envoye' %}info{% elif devis.statut == 'refuse' %}danger{% else %}secondary{% endif %}">
+                        {{ devis.get_statut_display }}
+                    </span>
+                </div>
+
+                {% if devis.statut == 'accepte' %}
+                    <form method="post" action="{% url 'facturation:devis_to_facture' devis.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-file-invoice me-2"></i>Créer Facture
+                        </button>
+                    </form>
+                {% endif %}
+
+                <p class="text-muted small mt-3 mb-0">
+                <i class="fas fa-calendar me-1"></i>Valide jusqu'au {{ devis.date_validite|date:"d/m/Y"|default:"Non définie" }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

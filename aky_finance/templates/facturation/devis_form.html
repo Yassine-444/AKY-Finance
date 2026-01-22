@@ -1,0 +1,138 @@
+{% extends "base_authenticated.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-file-contract me-2 text-primary"></i>{{ title }}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'facturation:devis_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.client.id_for_label }}" class="form-label">Client *</label>
+                            {{ form.client }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.numero.id_for_label }}" class="form-label">Numéro</label>
+                            {{ form.numero }}
+                            <small class="form-text text-muted">Auto-généré si laissé vide</small>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.date_emission.id_for_label }}" class="form-label">Date d'Émission *</label>
+                            {{ form.date_emission }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.date_validite.id_for_label }}" class="form-label">Date de Validité</label>
+                            {{ form.date_validite }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.statut.id_for_label }}" class="form-label">Statut</label>
+                            {{ form.statut }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.taux_tva.id_for_label }}" class="form-label">Taux TVA (%)</label>
+                            {{ form.taux_tva }}
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3">Lignes du Devis</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Description</th>
+                                    <th class="text-end">Quantité</th>
+                                    <th class="text-end">Prix Unitaire</th>
+                                    <th class="text-end">Montant HT</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="formset-container">
+                                {{ formset.management_form }}
+                                {% for form in formset %}
+                                    <tr class="formset-row">
+                                        <td>{{ form.description }}</td>
+                                        <td class="text-end" style="width: 100px;">{{ form.quantite }}</td>
+                                        <td class="text-end" style="width: 120px;">{{ form.prix_unitaire }}</td>
+                                        <td class="text-end fw-bold" style="width: 120px;">
+                                            <span class="montant-ht">0.00</span>
+                                        </td>
+                                        <td style="width: 80px;">
+                                            {% if form.DELETE %}
+                                                {{ form.DELETE }}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% for field in form %}
+                                        {% if field.name != 'DELETE' %}
+                                            <td style="display:none;">{{ field }}</td>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Enregistrer Devis
+                        </button>
+                        <a href="{% url 'facturation:devis_list' %}" class="btn btn-outline-secondary">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateTotals() {
+    let totalHT = 0;
+    document.querySelectorAll('.formset-row').forEach(row => {
+        const qtyInput = row.querySelector('[name*="quantite"]');
+        const prixInput = row.querySelector('[name*="prix_unitaire"]');
+        const montantSpan = row.querySelector('.montant-ht');
+        
+        if (qtyInput && prixInput) {
+            const qty = parseFloat(qtyInput.value) || 0;
+            const prix = parseFloat(prixInput.value) || 0;
+            const montant = qty * prix;
+            montantSpan.textContent = montant.toFixed(2);
+            totalHT += montant;
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    calculateTotals();
+    document.querySelectorAll('[name*="quantite"], [name*="prix_unitaire"]').forEach(input => {
+        input.addEventListener('change', calculateTotals);
+    });
+});
+</script>
+{% endblock %}

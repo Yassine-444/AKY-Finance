@@ -1,0 +1,149 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Comptabilité - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-book me-2 text-primary"></i>Tableau de Bord Comptable
+        </h1>
+        {% if exercice_courant %}
+            <p class="text-muted">Exercice {{ exercice_courant.annee }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Total Débits</p>
+                <h4 class="fw-bold text-primary">€ {{ total_debit|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Total Crédits</p>
+                <h4 class="fw-bold text-success">€ {{ total_credit|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Solde</p>
+                <h4 class="fw-bold {% if solde > 0 %}text-success{% elif solde < 0 %}text-danger{% else %}text-dark{% endif %}">€ {{ solde|floatformat:2 }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Écritures</p>
+                <h4 class="fw-bold">{{ dernieres_ecritures.count }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="btn-group" role="group">
+            <a href="{% url 'comptabilite:ecriture_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Nouvelle Écriture
+            </a>
+            <a href="{% url 'comptabilite:compte_create' %}" class="btn btn-outline-primary">
+                <i class="fas fa-plus me-2"></i>Nouveau Compte
+            </a>
+            <a href="{% url 'comptabilite:exercice_create' %}" class="btn btn-outline-primary">
+                <i class="fas fa-calendar me-2"></i>Nouvel Exercice
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Dernières Écritures -->
+    <div class="col-lg-8 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between">
+                <h6 class="mb-0 fw-bold">Dernières Écritures</h6>
+                <a href="{% url 'comptabilite:ecritures' %}" class="small text-primary">Voir tous</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Compte</th>
+                            <th>Libellé</th>
+                            <th class="text-end">Débit</th>
+                            <th class="text-end">Crédit</th>
+                            <th>Auteur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ecriture in dernieres_ecritures %}
+                            <tr>
+                                <td>{{ ecriture.date|date:"d/m/Y" }}</td>
+                                <td><strong>{{ ecriture.compte.numero }}</strong></td>
+                                <td>{{ ecriture.libelle }}</td>
+                                <td class="text-end">
+                                    {% if ecriture.type_ecriture == 'debit' %}
+                                        <strong class="text-primary">€ {{ ecriture.montant|floatformat:2 }}</strong>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if ecriture.type_ecriture == 'credit' %}
+                                        <strong class="text-success">€ {{ ecriture.montant|floatformat:2 }}</strong>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td><small>{{ ecriture.created_by.get_full_name|default:ecriture.created_by.username }}</small></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">Aucune écriture</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comptes Principaux -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between">
+                <h6 class="mb-0 fw-bold">Plan Comptable</h6>
+                <a href="{% url 'comptabilite:comptes' %}" class="small text-primary">Voir tous</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for compte in comptes_principaux %}
+                    <a href="{% url 'comptabilite:compte_detail' compte.pk %}" class="list-group-item list-group-item-action py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ compte.numero }}</strong><br>
+                                <small class="text-muted">{{ compte.libelle|truncatewords:5 }}</small>
+                            </div>
+                            <span class="badge bg-light text-dark">{{ compte.get_type_compte_display }}</span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

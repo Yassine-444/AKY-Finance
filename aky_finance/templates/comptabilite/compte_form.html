@@ -1,0 +1,67 @@
+{% extends "base_authenticated.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-book me-2 text-primary"></i>{{ title }}
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'comptabilite:comptes' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.numero.id_for_label }}" class="form-label">Numéro</label>
+                            {{ form.numero }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.libelle.id_for_label }}" class="form-label">Libellé</label>
+                            {{ form.libelle }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.type_compte.id_for_label }}" class="form-label">Type</label>
+                            {{ form.type_compte }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.parent.id_for_label }}" class="form-label">Compte Parent</label>
+                            {{ form.parent }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.solde_initial.id_for_label }}" class="form-label">Solde Initial</label>
+                        {{ form.solde_initial }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Enregistrer
+                        </button>
+                        <a href="{% url 'comptabilite:comptes' %}" class="btn btn-outline-secondary">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

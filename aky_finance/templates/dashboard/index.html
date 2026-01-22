@@ -1,0 +1,201 @@
+<!-- templates/dashboard/index.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord - AKY Finance{% endblock %}
+
+{% block page_content %}
+<div class="app-layout">
+    {% include 'components/sidebar.html' %}
+    
+    <main class="main-content">
+{% include 'components/navbar.html' %}
+        
+        <div class="page-content">
+            <div class="page-header">
+                <h1 class="page-title">TABLEAU DE BORD</h1>
+                <a href="#" class="btn-export">Exporter</a>
+            </div>
+            
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Sessions actives</div>
+                    <div class="kpi-value">
+                        <span class="kpi-number">{{ sessions_actives }}</span>
+                        <span class="kpi-trend up">{{ sessions_trend }}% ↗</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Nouveaux clients</div>
+                    <div class="kpi-value">
+                        <span class="kpi-number">{{ nouveaux_clients }}</span>
+                        <span class="kpi-trend down">{{ nouveaux_trend }}% ↘</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total des clients</div>
+                    <div class="kpi-value">
+                        <span class="kpi-number">{{ total_clients }}</span>
+                        <span class="kpi-trend up">{{ total_trend }}% ↗</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Sessions terminées</div>
+                    <div class="kpi-value">
+                        <span class="kpi-number">{{ sessions_terminees }}</span>
+                        <span class="kpi-trend up">{{ terminees_trend }}% ↗</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">RAPPORT CLIENT</h3>
+                    <div class="chart-filters">
+                        <button class="chart-filter-btn">3 Mois</button>
+                        <button class="chart-filter-btn">6 Mois</button>
+                        <button class="chart-filter-btn active">12 Mois</button>
+                    </div>
+                </div>
+                <canvas id="clientChart" height="100"></canvas>
+            </div>
+            
+            <!-- Category Cards & Donut Chart -->
+            <div class="category-grid">
+                <div class="category-card">
+                    <div class="category-title">SANTÉ</div>
+                    <div class="category-value">€ {{ sante|floatformat:0 }}</div>
+                    <canvas id="santeChart" height="60"></canvas>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">FAMILLE</div>
+                    <div class="category-value">€ {{ famille|floatformat:0 }}</div>
+                    <canvas id="familleChart" height="60"></canvas>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">Revenus des clients</div>
+                    <canvas id="revenusChart" height="120"></canvas>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">RETRAITE</div>
+                    <div class="category-value">€ {{ retraite|floatformat:0 }}</div>
+                    <canvas id="retraiteChart" height="60"></canvas>
+                </div>
+                <div class="category-card">
+                    <div class="category-title">ÉDUCATION</div>
+                    <div class="category-value">€ {{ education|floatformat:0 }}</div>
+                    <canvas id="educationChart" height="60"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<!-- Mini cards + Revenus chart -->
+<div class="bottom-grid">
+
+    <!-- LEFT: 4 mini cards -->
+    <div class="mini-cards-grid">
+
+        <div class="mini-card mini-green">
+            <div class="mini-top">
+                <div>
+                    <p class="mini-title">SANTÉ</p>
+                    <p class="mini-value">€ {{ sante|floatformat:0 }}</p>
+                </div>
+            </div>
+            <canvas id="santeChart" height="60"></canvas>
+        </div>
+
+        <div class="mini-card mini-blue">
+            <div class="mini-top">
+                <div>
+                    <p class="mini-title">FAMILLE</p>
+                    <p class="mini-value">€ {{ famille|floatformat:0 }}</p>
+                </div>
+            </div>
+            <canvas id="familleChart" height="60"></canvas>
+        </div>
+
+        <div class="mini-card mini-red">
+            <div class="mini-top">
+                <div>
+                    <p class="mini-title">RETRAITE</p>
+                    <p class="mini-value">€ {{ retraite|floatformat:0 }}</p>
+                </div>
+            </div>
+            <canvas id="retraiteChart" height="60"></canvas>
+        </div>
+
+        <div class="mini-card mini-orange">
+            <div class="mini-top">
+                <div>
+                    <p class="mini-title">ÉDUCATION</p>
+                    <p class="mini-value">€ {{ education|floatformat:0 }}</p>
+                </div>
+            </div>
+            <canvas id="educationChart" height="60"></canvas>
+        </div>
+
+    </div>
+
+    <!-- RIGHT: Revenus donut -->
+    <div class="revenus-card">
+        <p class="revenus-title">Revenus des clients</p>
+        <canvas id="revenusChart" height="120"></canvas>
+    </div>
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Line Chart - Rapport Client
+const ctx = document.getElementById('clientChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Fev', 'Mar', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+            label: 'Clients',
+            data: [45, 52, 38, 45, 50, 65, 73, 60, 45, 35, 40, 25],
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+// Donut Chart - Revenus
+const revenusCtx = document.getElementById('revenusChart').getContext('2d');
+new Chart(revenusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['€ 0 - € 20.000', '€ 20.000 - € 30.000', '€ 30.000 - € 60.000', 'plus de € 60.000'],
+        datasets: [{
+            data: [20, 25, 40, 15],
+            backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#f97316']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'right' }
+        }
+    }   
+});
+
+</script>
+{% endblock %}

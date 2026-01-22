@@ -1,0 +1,279 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}{{ client.full_name }} - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <a href="{% url 'clients' %}" class="btn btn-link text-white mb-2">
+                <i class="fas fa-arrow-left me-2"></i>Liste des clients
+            </a>
+            <h1 class="h2 fw-bold mb-0">{{ client.full_name }}</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'client_edit' client.id %}" class="btn btn-light fw-bold">
+                <i class="fas fa-edit me-2"></i>Éditer
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Sidebar - Client Profile -->
+    <div class="col-lg-3">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body text-center">
+                <div class="avatar-large mb-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 100px; height: 100px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: bold;">
+                    {{ client.initials }}
+                </div>
+                <h5 class="fw-bold mb-1">{{ client.full_name }}</h5>
+                <p class="text-muted small mb-3">{{ client.email }}</p>
+                <p class="text-muted small mb-0">
+                    <a href="tel:{{ client.telephone }}">{{ client.telephone }}</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold">Information personnelle</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Prénom</small>
+                    <strong>{{ client.prenom }}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Nom</small>
+                    <strong>{{ client.nom }}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Status</small>
+                    <strong>{{ client.get_statut_display }}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Date de naissance</small>
+                    <strong>{{ client.date_naissance|date:"d/m/Y" }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold">Informations financières</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Revenu total</small>
+                    <strong class="text-success">€ {{ client.revenu_total|floatformat:2 }}</strong>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Dépenses totales</small>
+                    <strong class="text-danger">€ {{ client.depenses_total|floatformat:2 }}</strong>
+                </div>
+                <div>
+                    <small class="text-muted d-block mb-1">NET</small>
+                    <strong class="text-primary" style="font-size: 1.3rem;">€ {{ client.net|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Content Area -->
+    <div class="col-lg-9">
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-tabs mb-4 border-0">
+            <li class="nav-item">
+                <a class="nav-link active fw-bold" href="#information" data-bs-toggle="tab">Information personnelle</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="{% url 'client_financials' client.id %}">Informations financières</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="#plans">Plan de santé</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="#family">Plans familiaux</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link fw-bold" href="#education">Plan d'éducation</a>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Information personnelle Tab -->
+            <div class="tab-pane fade show active" id="information">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="mb-0 fw-bold">INFORMATION PERSONNEL</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Prénom</small>
+                                    <strong>{{ client.prenom }}</strong>
+                                </div>
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Status</small>
+                                    <strong>{{ client.get_statut_display }}</strong>
+                                </div>
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Email</small>
+                                    <a href="mailto:{{ client.email }}">{{ client.email }}</a>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Nom</small>
+                                    <strong>{{ client.nom }}</strong>
+                                </div>
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Date de naissance</small>
+                                    <strong>{{ client.date_naissance|date:"d F Y" }}</strong>
+                                </div>
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Numéro de téléphone</small>
+                                    <a href="tel:{{ client.telephone }}">{{ client.telephone }}</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h6 class="fw-bold mb-3">ADRESSE PERSONNELLE</h6>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Adresse 1</small>
+                                    <strong>{{ client.adresse }}</strong>
+                                </div>
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Code Postal</small>
+                                    <strong>{{ client.code_postal }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <small class="text-muted d-block mb-1">Ville</small>
+                                    <strong>{{ client.ville }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div>
+                            <h6 class="fw-bold mb-3">Notes</h6>
+                            <textarea class="form-control" rows="4" placeholder="Ajouter des notes sur le client">{{ client.notes }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations financières Tab -->
+            <div class="tab-pane fade" id="finances">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold">INFORMATIONS FINANCIÈRES</h6>
+                        <a href="{% url 'client_financials' client.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-arrow-right me-2"></i>Voir tous les détails
+                        </a>
+                    </div>
+                    <div class="card-body text-center text-muted py-5">
+                        <p><i class="fas fa-external-link-alt me-2"></i>Cliquez sur le bouton ci-dessus pour voir la page complète des détails financiers</p>
+                    </div>
+                </div>
+            </div>
+                                    </tr>
+                                    <tr>
+                                        <td><small class="text-muted">Investissement</small></td>
+                                        <td class="text-end"><strong>€ {{ client.investissement|floatformat:2 }}</strong></td>
+                                        <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other tabs can have similar structure -->
+            <div class="tab-pane fade" id="plans">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="mb-0 fw-bold">PLAN DE SANTÉ</h6>
+                    </div>
+                    <div class="card-body text-center text-muted py-5">
+                        <p>Aucune information pour le moment</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="family">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="mb-0 fw-bold">PLANS FAMILIAUX</h6>
+                    </div>
+                    <div class="card-body text-center text-muted py-5">
+                        <p>Aucune information pour le moment</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="education">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="mb-0 fw-bold">PLAN D'ÉDUCATION</h6>
+                    </div>
+                    <div class="card-body text-center text-muted py-5">
+                        <p>Aucune information pour le moment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link {
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #6b7280;
+        transition: all 0.3s ease;
+    }
+
+    .nav-tabs .nav-link:hover {
+        border-bottom-color: #667eea;
+        color: #667eea;
+    }
+
+    .nav-tabs .nav-link.active {
+        background: none;
+        border-bottom-color: #667eea;
+        color: #667eea;
+    }
+
+    .avatar-large {
+        font-size: 2rem !important;
+    }
+
+    .legend-color {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 10px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+</style>
+{% endblock %}

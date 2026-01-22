@@ -1,0 +1,134 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Bilan - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-chart-bar me-2 text-primary"></i>Bilan
+        </h1>
+        <p class="text-muted">État de la situation au {{ today|date:"d/m/Y" }}</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-outline-secondary" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>Imprimer
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <h5 class="fw-bold mb-3">ACTIF</h5>
+        
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0">Actif Courant</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        {% for compte in actif_courant %}
+                            <tr>
+                                <td>{{ compte.libelle }}</td>
+                                <td class="text-end fw-bold">€ {{ compte.solde|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-muted small text-center py-2">Aucun compte</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0">Actif Immobilisé</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        {% for compte in actif_immobilise %}
+                            <tr>
+                                <td>{{ compte.libelle }}</td>
+                                <td class="text-end fw-bold">€ {{ compte.solde|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-muted small text-center py-2">Aucun compte</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <strong>TOTAL ACTIF</strong>
+                    <strong class="text-primary">€ {{ total_actif|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <h5 class="fw-bold mb-3">PASSIF</h5>
+        
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0">Capitaux Propres</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        {% for compte in capitaux %}
+                            <tr>
+                                <td>{{ compte.libelle }}</td>
+                                <td class="text-end fw-bold">€ {{ compte.solde|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-muted small text-center py-2">Aucun compte</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0">Passif Courant</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <tbody>
+                        {% for compte in passif_courant %}
+                            <tr>
+                                <td>{{ compte.libelle }}</td>
+                                <td class="text-end fw-bold">€ {{ compte.solde|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-muted small text-center py-2">Aucun compte</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <strong>TOTAL PASSIF</strong>
+                    <strong class="text-success">€ {{ total_passif|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if total_actif != total_passif %}
+    <div class="alert alert-warning mt-4">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Attention :</strong> Le bilan n'est pas équilibré. Vérifiez vos écritures.
+    </div>
+{% endif %}
+{% endblock %}

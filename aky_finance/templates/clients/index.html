@@ -1,0 +1,151 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Clients - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="h2 fw-bold mb-2">
+                <i class="fas fa-users me-3"></i>Gestion des Clients
+            </h1>
+            <p class="text-white-50 mb-0">Total: <strong>{{ total_count }}</strong> client(s)</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'client_create' %}" class="btn btn-light fw-bold">
+                <i class="fas fa-user-plus me-2"></i>Ajouter un client
+            </a>
+            <a href="{% url 'client_export' %}" class="btn btn-outline-light fw-bold">
+                <i class="fas fa-download me-2"></i>Exporter
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" name="search" class="form-control" placeholder="Rechercher par nom, email..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option value="nouveau" {% if status_filter == 'nouveau' %}selected{% endif %}>Nouveau</option>
+                    <option value="en_attente" {% if status_filter == 'en_attente' %}selected{% endif %}>En attente</option>
+                    <option value="complete" {% if status_filter == 'complete' %}selected{% endif %}>Complété</option>
+                    <option value="refuse" {% if status_filter == 'refuse' %}selected{% endif %}>Refusé</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Clients Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead style="background: var(--gradient-primary); color: white;">
+                <tr>
+                    <th>Client</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Ville</th>
+                    <th>Statut</th>
+                    <th>Date d'ajout</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'client_detail' client.id %}" style="text-decoration: none; color: inherit;">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar me-2" style="background-color: {{ client.avatar_color }}; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                        {{ client.initials }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ client.full_name }}</strong><br>
+                                        <small class="text-muted">{{ client.adresse }}</small>
+                                    </div>
+                                </div>
+                            </a>
+                        </td>
+                        <td><a href="mailto:{{ client.email }}">{{ client.email }}</a></td>
+                        <td><a href="tel:{{ client.telephone }}">{{ client.telephone }}</a></td>
+                        <td>{{ client.ville }}</td>
+                        <td>
+                            <span class="badge bg-{% if client.statut == 'complete' %}success{% elif client.statut == 'nouveau' %}primary{% elif client.statut == 'en_attente' %}warning{% else %}danger{% endif %}">
+                                {{ client.get_statut_display }}
+                            </span>
+                        </td>
+                        <td><small class="text-muted">{{ client.created_at|date:"d/m/Y" }}</small></td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'client_detail' client.id %}" class="btn btn-outline-primary" title="Voir détails">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'client_edit' client.id %}" class="btn btn-outline-secondary" title="Éditer">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-outline-danger" title="Supprimer" onclick="deleteClient({{ client.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox fa-2x mb-3 d-block"></i>
+                            Aucun client trouvé
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if clients.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if clients.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Première</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ clients.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Précédente</a>
+                </li>
+            {% endif %}
+
+            {% for num in clients.paginator.page_range %}
+                {% if clients.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > clients.number|add:'-3' and num < clients.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if clients.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ clients.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Suivante</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ clients.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Dernière</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

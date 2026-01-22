@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block page_content %}
+{% if not user.is_authenticated %}
+    <div class="d-flex align-items-center justify-content-center" style="min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        {% block unauthenticated_content %}{% endblock %}
+    </div>
+{% else %}
+    <script>
+        window.location.href = "{% url 'dashboard' %}";
+    </script>
+{% endif %}
+{% endblock %}

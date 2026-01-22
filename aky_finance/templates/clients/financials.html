@@ -1,0 +1,347 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Détails Financiers - {{ client.full_name }} - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <a href="{% url 'client_detail' client.id %}" class="btn btn-link text-white mb-2">
+                <i class="fas fa-arrow-left me-2"></i>Retour au profil
+            </a>
+            <h1 class="h2 fw-bold mb-0">Détails Financiers</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group" role="group">
+                <input type="radio" class="btn-check" name="period" id="monthly_btn" checked>
+                <label class="btn btn-light fw-bold" for="monthly_btn">Mensuel</label>
+                
+                <input type="radio" class="btn-check" name="period" id="annual_btn">
+                <label class="btn btn-light fw-bold" for="annual_btn">Annuel</label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <!-- Client Avatar and Info -->
+    <div class="col-lg-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="avatar-large mb-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); width: 120px; height: 120px; border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white; font-size: 2.5rem; font-weight: bold;">
+                    {{ client.initials }}
+                </div>
+                <h5 class="fw-bold mb-1">{{ client.full_name }}</h5>
+                <p class="text-muted small mb-3">{{ client.email }}</p>
+                <p class="text-muted small">
+                    <a href="tel:{{ client.telephone }}">{{ client.telephone }}</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold">RÉSUMÉ FINANCIER</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Revenu total</small>
+                    <h6 class="text-success fw-bold">€ {{ client.revenu_total|floatformat:2 }}</h6>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Dépenses totales</small>
+                    <h6 class="text-danger fw-bold">€ {{ client.depenses_total|floatformat:2 }}</h6>
+                </div>
+                <hr>
+                <div>
+                    <small class="text-muted d-block mb-1">NET</small>
+                    <h5 class="text-primary fw-bold">€ {{ client.net|floatformat:2 }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Financial Details -->
+    <div class="col-lg-9">
+        <!-- INFORMATIONS FINANCIÈRES Summary -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold">INFORMATIONS FINANCIÈRES</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <small class="text-muted d-block mb-2">Revenu total</small>
+                            <h6 class="text-success fw-bold" style="font-size: 1.3rem;">€ {{ client.revenu_total|floatformat:2 }}</h6>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <small class="text-muted d-block mb-2">Mensuel</small>
+                            <h6 class="fw-bold" style="font-size: 1.3rem;">€ {{ client.revenu_mensuel|floatformat:2 }}</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REVENU PERSONNEL -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold">REVENU PERSONNEL</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td><small class="text-muted">Salaire</small></td>
+                                <td class="text-end"><strong>€ {{ client.salaire|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end" style="width: 50px;">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Prime</small></td>
+                                <td class="text-end"><strong>€ {{ client.prime|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Commission</small></td>
+                                <td class="text-end"><strong>€ {{ client.commission|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Revenus d'intérêts</small></td>
+                                <td class="text-end"><strong>€ {{ client.revenus_interets|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Dividendes</small></td>
+                                <td class="text-end"><strong>€ {{ client.dividendes|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Annuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Autre</small></td>
+                                <td class="text-end"><strong>€ {{ client.autre_revenu|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-link text-primary p-0">
+                        <i class="fas fa-plus me-2"></i>Ajouter une source de revenus
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DÉPENSES PERSONNELLES -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="mb-0 fw-bold">DÉPENSES PERSONNELLES</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td><small class="text-muted">Hypothèque / Loyer</small></td>
+                                <td class="text-end"><strong>€ {{ client.loyer|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Taxes foncières</small></td>
+                                <td class="text-end"><strong>€ {{ client.taxes|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Électricité</small></td>
+                                <td class="text-end"><strong>€ {{ client.electricite|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Eau / Égoûts / Déchets</small></td>
+                                <td class="text-end"><strong>€ {{ client.eau|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Transport</small></td>
+                                <td class="text-end"><strong>€ {{ client.transport|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Téléphone</small></td>
+                                <td class="text-end"><strong>€ {{ client.telephone_fee|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Internet</small></td>
+                                <td class="text-end"><strong>€ {{ client.internet|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Fournitures pour la maison</small></td>
+                                <td class="text-end"><strong>€ {{ client.fournitures|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Fournitures personnelles</small></td>
+                                <td class="text-end"><strong>€ {{ client.fournitures_perso|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Assurance</small></td>
+                                <td class="text-end"><strong>€ {{ client.assurance|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Annuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Divertissements</small></td>
+                                <td class="text-end"><strong>€ {{ client.divertissements|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Abonnements</small></td>
+                                <td class="text-end"><strong>€ {{ client.abonnements|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><small class="text-muted">Investissement</small></td>
+                                <td class="text-end"><strong>€ {{ client.investissement|floatformat:2 }}</strong></td>
+                                <td class="text-end"><small class="text-muted">Mensuel</small></td>
+                                <td class="text-end">
+                                    <select class="form-select form-select-sm" style="width: 100px;">
+                                        <option>Mensuel</option>
+                                        <option>Annuel</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-link text-primary p-0">
+                        <i class="fas fa-plus me-2"></i>Ajouter une dépense
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-select-sm {
+        font-size: 0.85rem;
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+{% endblock %}

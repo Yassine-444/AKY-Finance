@@ -1,0 +1,199 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Factures - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1 class="h2 fw-bold mb-0">
+                <i class="fas fa-file-invoice-dollar me-3"></i>Factures
+            </h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'facturation:facture_create' %}" class="btn btn-light fw-bold">
+                <i class="fas fa-plus me-2"></i>Nouvelle Facture
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="stat-label mb-2">Total Factures</p>
+                    <h4 class="stat-value">{{ stats.total }}</h4>
+                </div>
+                <i class="fas fa-file-invoice-dollar fa-2x text-primary opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="stat-label mb-2">Payées</p>
+                    <h4 class="stat-value text-success">{{ stats.payees }}</h4>
+                </div>
+                <i class="fas fa-check-circle fa-2x text-success opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="stat-label mb-2">Impayées</p>
+                    <h4 class="stat-value text-danger">{{ stats.impayees }}</h4>
+                </div>
+                <i class="fas fa-exclamation-circle fa-2x text-danger opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <p class="stat-label mb-2">Montant Total TTC</p>
+                    <h4 class="stat-value">€ {{ stats.total_ttc|floatformat:2 }}</h4>
+                </div>
+                <i class="fas fa-euro-sign fa-2x text-info opacity-50"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Numéro, client..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="statut" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option value="brouillon" {% if statut_filter == 'brouillon' %}selected{% endif %}>Brouillon</option>
+                    <option value="envoyee" {% if statut_filter == 'envoyee' %}selected{% endif %}>Envoyée</option>
+                    <option value="payee" {% if statut_filter == 'payee' %}selected{% endif %}>Payée</option>
+                    <option value="impayee" {% if statut_filter == 'impayee' %}selected{% endif %}>Impayée</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="client" class="form-select">
+                    <option value="">Tous les clients</option>
+                    {% for client in clients %}
+                        <option value="{{ client.id }}" {% if client_filter|stringformat:'s' == client.id|stringformat:'s' %}selected{% endif %}>{{ client.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Factures Table -->
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Numéro</th>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Montant TTC</th>
+                    <th>Payé</th>
+                    <th>Restant</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for facture in factures %}
+                    <tr>
+                        <td><strong>{{ facture.numero }}</strong></td>
+                        <td>{{ facture.client.full_name }}</td>
+                        <td>{{ facture.date_emission|date:"d/m/Y" }}</td>
+                        <td>€ {{ facture.montant_ttc|floatformat:2 }}</td>
+                        <td>
+                            <span class="text-success">€ {{ facture.montant_paye|floatformat:2 }}</span>
+                        </td>
+                        <td>
+                            {% if facture.montant_restant > 0 %}
+                                <span class="text-danger">€ {{ facture.montant_restant|floatformat:2 }}</span>
+                            {% else %}
+                                <span class="text-success">€ 0.00</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if facture.statut == 'payee' %}success{% elif facture.statut == 'envoyee' %}info{% elif facture.statut == 'impayee' %}warning{% else %}secondary{% endif %}">
+                                {{ facture.get_statut_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'facturation:facture_detail' facture.pk %}" class="btn btn-outline-primary" title="Voir">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if facture.statut != 'payee' %}
+                                    <a href="{% url 'facturation:facture_edit' facture.pk %}" class="btn btn-outline-secondary" title="Éditer">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            Aucune facture trouvée
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if factures.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if factures.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}">Première</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ factures.previous_page_number }}{% if search %}&search={{ search }}{% endif %}">Précédente</a>
+                </li>
+            {% endif %}
+
+            {% for num in factures.paginator.page_range %}
+                {% if factures.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% elif num > factures.number|add:'-3' and num < factures.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if factures.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ factures.next_page_number }}{% if search %}&search={{ search }}{% endif %}">Suivante</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ factures.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}">Dernière</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

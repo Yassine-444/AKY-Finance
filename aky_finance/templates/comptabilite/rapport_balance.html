@@ -1,0 +1,57 @@
+{% extends "base_authenticated.html" %}
+
+{% block title %}Balance des Comptes - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-calculator me-2 text-primary"></i>Balance des Comptes
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <button class="btn btn-outline-secondary" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>Imprimer
+        </button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Numéro</th>
+                    <th>Libellé</th>
+                    <th>Type</th>
+                    <th class="text-end">Débits</th>
+                    <th class="text-end">Crédits</th>
+                    <th class="text-end">Solde</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in comptes_data %}
+                    <tr>
+                        <td><strong>{{ data.compte.numero }}</strong></td>
+                        <td>{{ data.compte.libelle }}</td>
+                        <td>
+                            <span class="badge bg-{% if data.compte.type_compte == 'actif' %}primary{% elif data.compte.type_compte == 'passif' %}info{% elif data.compte.type_compte == 'produit' %}success{% else %}warning{% endif %}">
+                                {{ data.compte.get_type_compte_display }}
+                            </span>
+                        </td>
+                        <td class="text-end">€ {{ data.debit|floatformat:2 }}</td>
+                        <td class="text-end">€ {{ data.credit|floatformat:2 }}</td>
+                        <td class="text-end fw-bold {% if data.solde > 0 %}text-success{% elif data.solde < 0 %}text-danger{% endif %}">
+                            € {{ data.solde|floatformat:2 }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">Aucun compte</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

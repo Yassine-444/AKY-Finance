@@ -1,0 +1,93 @@
+{% extends "base_authenticated.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Enregistrer Paiement - AKY Finance{% endblock %}
+
+{% block authenticated_content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 fw-bold mb-0">
+            <i class="fas fa-credit-card me-2 text-primary"></i>Enregistrer Paiement
+        </h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'facturation:facture_detail' facture.pk %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0 fw-bold">Facture</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Numéro</label>
+                    <p class="h6">{{ facture.numero }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Client</label>
+                    <p class="h6">{{ facture.client.full_name }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">Montant Total TTC</label>
+                    <p class="h5 fw-bold text-primary">€ {{ facture.montant_ttc|floatformat:2 }}</p>
+                </div>
+                <div class="mb-0">
+                    <label class="form-label text-muted">Montant Restant</label>
+                    <p class="h5 fw-bold {% if facture.montant_restant > 0 %}text-danger{% else %}text-success{% endif %}">
+                        € {{ facture.montant_restant|floatformat:2 }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h6 class="mb-0 fw-bold">Nouveau Paiement</h6>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.montant.id_for_label }}" class="form-label">Montant *</label>
+                        {{ form.montant }}
+                        <small class="form-text text-muted">Montant maximum : € {{ facture.montant_restant|floatformat:2 }}</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.mode_paiement.id_for_label }}" class="form-label">Mode de Paiement *</label>
+                        {{ form.mode_paiement }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.reference.id_for_label }}" class="form-label">Référence</label>
+                        {{ form.reference }}
+                        <small class="form-text text-muted">Numéro de chèque, de virement, etc.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.date_paiement.id_for_label }}" class="form-label">Date *</label>
+                        {{ form.date_paiement }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Enregistrer Paiement
+                        </button>
+                        <a href="{% url 'facturation:facture_detail' facture.pk %}" class="btn btn-outline-secondary">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
